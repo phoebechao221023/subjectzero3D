@@ -8,7 +8,7 @@ const keys = new Set();
 const visited = new Set();
 const inventory = new Set();
 const touch = matchMedia('(pointer:coarse)').matches;
-const portraitTouch=matchMedia('(pointer:coarse) and (orientation:portrait)');
+
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const now = () => performance.now()/1000;
 const wakeDuration = reducedMotion ? 0 : 2.65;
@@ -39,11 +39,11 @@ const subtitleQueue=[];
 let prioritySubtitle=null;
 
 const encounters = [
-  {delay:.25, who:'暻夏', text:'……那是什麼？別過來。'},
-  {delay:3.6, who:'賽勒斯｜廣播', text:'暻夏，牠不會傷害你。你得馬上離開這裡。現在。'},
-  {delay:7.9, who:'暻夏', text:'賽勒斯？你看得到我？'},
-  {delay:11.3, who:'賽勒斯｜廣播', text:'你剛才差點踩到玻璃。回入口，別再往裡走了。'},
-  {delay:15.6, who:'暻夏', text:'我不會走。你可以不告訴我你在哪，我會找到你。'}
+  {who:'暻夏', text:'……那是什麼？別過來。'},
+  {who:'賽勒斯｜廣播', text:'暻夏，牠不會傷害你。你得馬上離開這裡。現在。'},
+  {who:'暻夏', text:'賽勒斯？你看得到我？'},
+  {who:'賽勒斯｜廣播', text:'你剛才差點踩到玻璃。回入口，別再往裡走了。'},
+  {who:'暻夏', text:'我不會走。你可以不告訴我你在哪，我會找到你。'}
 ];
 
 function lineDuration(text){return Math.max(2.1,Math.min(5.4,text.length*.106+1.1));}
@@ -53,9 +53,10 @@ function say(who,text,at=now()){
 }
 function updateSubtitles(time){
   if(prioritySubtitle&&time>=prioritySubtitle.at){
-    const {who,text}=prioritySubtitle;
+    const {lines}=prioritySubtitle;
     prioritySubtitle=null;
-    subtitleQueue.unshift({who,text,at:time});
+    subtitleQueue.length=0;
+    subtitleQueue.push(...lines.map(line=>({...line,at:time})));
     playEncounterSurprise(time);
     return;
   }
@@ -167,9 +168,7 @@ function setRoom(room,time){
   $('location').textContent=room.name;
   if(room.id==='lab'&&!Number.isFinite(impactAt)){
     impactAt=time;
-    const [reaction,...conversation]=encounters;
-    prioritySubtitle={...reaction,at:time+reaction.delay};
-    for(const cue of conversation)say(cue.who,cue.text,time+cue.delay);
+    prioritySubtitle={lines:encounters,at:time+.25};
     nextStep(time);
   }
 }
@@ -1042,7 +1041,7 @@ function drawMiniMap(time){
 let last=now();
 function loop(){
   const time=now(),dt=Math.min(.06,time-last);last=time;
-  if(playing&&!ended&&!portraitTouch.matches){
+  if(playing&&!ended){
     if(!overlayOpen()&&finale.stage==='idle')updateScares(time);
     creatureSounds(time);
     if(!overlayOpen()&&!haul&&finale.stage!=='rescue'){
@@ -1208,7 +1207,7 @@ for(const eventName of ['pointerup','pointercancel','lostpointercapture']){
   $('stick').addEventListener(eventName,event=>{if(event.pointerId===stickId)releaseStick();});
 }
 window.addEventListener('blur',releaseStick);
-portraitTouch.addEventListener?.('change',()=>{
+matchMedia('(orientation:portrait)').addEventListener?.('change',()=>{
   stopInputs();
   drag=null;
 });

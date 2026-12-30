@@ -202,7 +202,6 @@ h1 span { color: var(--gold); }
 .audioSetting output { font-variant-numeric:tabular-nums; color:var(--gold); }
 #voiceVolume,#musicVolume { width:100%; }
 
-#rotateHint { display:none; }
 @media (pointer:coarse) {
   #pauseButton { position:absolute; inset:max(.5rem,env(safe-area-inset-top)) auto auto max(.6rem,env(safe-area-inset-left)); min-height:44px; z-index:2; }
   .touchActions { width:min(26vw,170px); }
@@ -214,7 +213,11 @@ h1 span { color: var(--gold); }
   .finaleView #subtitle { width:min(87vw,760px); }
 }
 @media (pointer:coarse) and (orientation:portrait) {
-  #rotateHint { position:absolute; inset:0; z-index:20; display:grid; place-items:center; padding:2rem; text-align:center; background:#100d16; }
-  #rotateHint h2 { margin:0 0 .55rem; font-size:1.4rem; }
-  #rotateHint p { color:var(--muted); }
+  #pauseButton { top:calc(.55rem + env(safe-area-inset-top)); }
+  .navigation { top:calc(.55rem + env(safe-area-inset-top)); width:clamp(112px,34vw,152px); }
+  .touchActions { width:clamp(115px,37vw,160px); }
+  .combatActions:has(button:not([hidden])) #shootButton { width:60px; }
+  #vitals { bottom:calc(8.05rem + env(safe-area-inset-bottom)); }
+  #subtitle { bottom:calc(11.6rem + env(safe-area-inset-bottom)); width:min(91vw,580px); }
+  .finaleView #subtitle { bottom:calc(1.15rem + env(safe-area-inset-bottom)); }
 }
