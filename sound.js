@@ -1,7 +1,8 @@
 'use strict';
 
 function createGameSound() {
-  let context, mix, muted=false;
+  let context, mix, voiceGain, musicGain, muted=false;
+  let voiceVolume=1, musicVolume=.15;
   const buffers=new Map();
 
   function unlock(){
@@ -12,6 +13,9 @@ function createGameSound() {
         context=new Context();
         mix=context.createGain();
         mix.gain.value=muted?0:.8;
+        voiceGain=context.createGain();
+        voiceGain.gain.value=voiceVolume;
+        voiceGain.connect(mix);
         const limiter=context.createDynamicsCompressor();
         limiter.threshold.value=-13;
         limiter.ratio.value=4;
@@ -26,11 +30,11 @@ function createGameSound() {
     music=new Audio('background.mp3');
     music.loop=true;
     if(context&&mix){
-      const level=context.createGain();
-      level.gain.value=.15;
-      context.createMediaElementSource(music).connect(level).connect(mix);
+      musicGain=context.createGain();
+      musicGain.gain.value=musicVolume;
+      context.createMediaElementSource(music).connect(musicGain).connect(mix);
     }else{
-      music.volume=.15;
+      music.volume=musicVolume;
       music.muted=muted;
     }
     music.play().catch(()=>{});
@@ -146,7 +150,7 @@ function createGameSound() {
     context.decodeAudioData(bytes.buffer).then(buffer=>{
       if(activeVoice!==clip)return;
       const source=context.createBufferSource();
-      clip.source=source;source.buffer=buffer;source.connect(mix);
+      clip.source=source;source.buffer=buffer;source.connect(voiceGain);
       source.onended=()=>{
         source.disconnect();
         if(activeVoice===clip)activeVoice=null;
@@ -166,5 +170,14 @@ function createGameSound() {
     if(music){music.muted=muted;if(!muted&&music.paused)music.play().catch(()=>{});}
     return !muted;
   }
-  return {unlock,play,toggle,speak,stopVoice,startMusic};
+  function setVoiceVolume(value){
+    voiceVolume=value;
+    if(voiceGain)voiceGain.gain.setTargetAtTime(value,context.currentTime,.025);
+  }
+  function setMusicVolume(value){
+    musicVolume=value;
+    if(musicGain)musicGain.gain.setTargetAtTime(value,context.currentTime,.025);
+    else if(music)music.volume=value;
+  }
+  return {unlock,play,toggle,speak,stopVoice,startMusic,setVoiceVolume,setMusicVolume};
 }

@@ -197,3 +197,24 @@ h1 span { color: var(--gold); }
   #subtitle { bottom:calc(10.4rem + env(safe-area-inset-bottom)); }
   .finaleView #subtitle { bottom:max(8%,env(safe-area-inset-bottom)); }
 }
+
+.menuBody .audioSetting { display:flex; justify-content:space-between; gap:1rem; }
+.audioSetting output { font-variant-numeric:tabular-nums; color:var(--gold); }
+#voiceVolume,#musicVolume { width:100%; }
+
+#rotateHint { display:none; }
+@media (pointer:coarse) {
+  #pauseButton { position:absolute; inset:max(.5rem,env(safe-area-inset-top)) auto auto max(.6rem,env(safe-area-inset-left)); min-height:44px; z-index:2; }
+  .touchActions { width:min(26vw,170px); }
+  #bagButton { grid-column:1 / -1; }
+  .combatActions { align-items:center; justify-content:flex-end; }
+  .combatActions:has(button:not([hidden])) #shootButton { flex:0 0 auto; width:clamp(54px,17dvh,72px); height:auto; aspect-ratio:1; border-radius:50%; padding:0; font-weight:700; }
+  #reloadButton { min-width:0; }
+  #subtitle { bottom:max(.7rem,env(safe-area-inset-bottom)); width:min(57vw,680px); }
+  .finaleView #subtitle { width:min(87vw,760px); }
+}
+@media (pointer:coarse) and (orientation:portrait) {
+  #rotateHint { position:absolute; inset:0; z-index:20; display:grid; place-items:center; padding:2rem; text-align:center; background:#100d16; }
+  #rotateHint h2 { margin:0 0 .55rem; font-size:1.4rem; }
+  #rotateHint p { color:var(--muted); }
+}

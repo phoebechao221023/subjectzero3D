@@ -34,6 +34,7 @@
     <div id="objective" hidden aria-live="polite"><span>新任務</span><strong id="objectiveText"></strong></div>
     <div id="touchControls">
       <div id="stick" aria-label="360 度移動搖桿"><span></span></div>
+      <button id="pauseButton" type="button">設定</button>
       <div class="touchActions">
         <div class="combatActions">
           <button id="shootButton" type="button" hidden>開火</button>
@@ -41,7 +42,6 @@
         </div>
         <button id="interactButton" type="button">拾取／互動</button>
         <button id="bagButton" type="button">背包</button>
-        <button id="pauseButton" type="button">設定</button>
       </div>
     </div>
   </div>
@@ -67,6 +67,10 @@
   <dialog id="pause" aria-labelledby="pauseTitle">
     <div class="terminalHeader"><h2 id="pauseTitle">設定</h2><button id="resumePlay">繼續遊戲</button></div>
     <div class="menuBody"><label for="sensitivity">滑鼠靈敏度</label><input id="sensitivity" type="range" min="35" max="155" value="85">
+      <label class="audioSetting" for="voiceVolume">語音音量 <output id="voiceVolumeValue" for="voiceVolume">100%</output></label>
+      <input id="voiceVolume" type="range" min="0" max="100" value="100">
+      <label class="audioSetting" for="musicVolume">背景音樂音量 <output id="musicVolumeValue" for="musicVolume">15%</output></label>
+      <input id="musicVolume" type="range" min="0" max="100" value="15">
       <button id="pauseAudio">切換音效</button><button id="restartFromPause">回到起點重玩</button></div>
   </dialog>
   <dialog id="bag" aria-labelledby="bagTitle">
@@ -78,6 +82,9 @@
   </section>
   <section class="cover endingCover" id="credits" hidden>
     <p id="creditText" aria-live="polite"></p>
+  </section>
+  <section id="rotateHint" aria-label="橫向遊玩提示">
+    <div><h2>請將手機轉成橫向</h2><p>轉向後即可繼續遊玩。</p></div>
   </section>
 </main>
 </body>

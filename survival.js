@@ -222,6 +222,7 @@ function updateCombat(dt,time){
     if(enemy.hp<=0||(enemy.finale&&finale.stage!=='ambush'))continue;
     if(!enemy.active && dist<10.2 && currentRoom===enemy.room){
       enemy.active=true;enemy.attackAt=time+1.15;
+      playEncounterSurprise(time);
       sound.play('rasp',.67,enemy.index%2?.5:-.5,.89);
       if(!enemies.some(other=>other!==enemy&&other.active))
         say('暻夏','那制服是值班人員的……手臂裡有東西在動。牠停不下來。瞄準紅色裂口，左鍵開槍，R 換彈；沒拿槍就先退！',time);
@@ -263,3 +264,11 @@ $('pauseButton').onclick=openPause;
 $('shootButton').onclick=shoot;
 $('reloadButton').onclick=reloadWeapon;
 $('sensitivity').oninput=event=>{sensitivity=Number(event.target.value)/100;};
+
+for(const [id,setVolume] of [['voiceVolume',value=>sound.setVoiceVolume(value)],['musicVolume',value=>sound.setMusicVolume(value)]]){
+  $(id).oninput=event=>{
+    const volume=Number(event.target.value);
+    setVolume(volume/100);
+    $(id+'Value').textContent=volume+'%';
+  };
+}

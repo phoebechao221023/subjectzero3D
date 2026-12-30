@@ -8,6 +8,7 @@ const keys = new Set();
 const visited = new Set();
 const inventory = new Set();
 const touch = matchMedia('(pointer:coarse)').matches;
+const portraitTouch=matchMedia('(pointer:coarse) and (orientation:portrait)');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const now = () => performance.now()/1000;
 const wakeDuration = reducedMotion ? 0 : 2.65;
@@ -35,6 +36,7 @@ let sighting=null, pendingDrag=null, haul=null, hoverPoint=null;
 const terminal=$('terminal');
 function gateIsClosed(index){return index===0 ? !route.gateOpen : !powered;}
 const subtitleQueue=[];
+let prioritySubtitle=null;
 
 const encounters = [
   {delay:.25, who:'暻夏', text:'……那是什麼？別過來。'},
@@ -50,6 +52,13 @@ function say(who,text,at=now()){
   subtitleQueue.sort((a,b)=>a.at-b.at);
 }
 function updateSubtitles(time){
+  if(prioritySubtitle&&time>=prioritySubtitle.at){
+    const {who,text}=prioritySubtitle;
+    prioritySubtitle=null;
+    subtitleQueue.unshift({who,text,at:time});
+    playEncounterSurprise(time);
+    return;
+  }
   const next=subtitleQueue[0];
   if(time<subtitleUntil)return;
   if(next&&time>=next.at){
@@ -77,6 +86,13 @@ function paceVoice(who,text,seconds,setEnd){
 }
 function interruptDialogue(who,text){
   paceVoice(who,text,lineDuration(text),end=>{subtitleUntil=end;});
+}
+let lastEncounterSurprise=-Infinity;
+function playEncounterSurprise(time=now()){
+  if(time-lastEncounterSurprise<1.25)return false;
+  lastEncounterSurprise=time;
+  interruptDialogue('暻夏','……！');
+  return true;
 }
 function reactToInjury(time){
   if(time<subtitleUntil&&$('message').textContent==='呃！')return;
@@ -151,7 +167,9 @@ function setRoom(room,time){
   $('location').textContent=room.name;
   if(room.id==='lab'&&!Number.isFinite(impactAt)){
     impactAt=time;
-    for(const cue of encounters)say(cue.who,cue.text,time+cue.delay);
+    const [reaction,...conversation]=encounters;
+    prioritySubtitle={...reaction,at:time+reaction.delay};
+    for(const cue of conversation)say(cue.who,cue.text,time+cue.delay);
     nextStep(time);
   }
 }
@@ -176,6 +194,7 @@ function startAmbush(){
   for(const enemy of enemies.filter(e=>e.finale)){
     enemy.active=true;enemy.attackAt=now()+1.25;
   }
+  playEncounterSurprise();
   updateMission('隔音門正在鎖死。撐住，清掉通道裡的怪物。',true);
   say('暻夏','通風口裡還有。牠們把退路堵住了。');
   sound.play('shutter',.8);sound.play('rasp',.79,.4,.75);
@@ -887,6 +906,7 @@ function scheduleSighting(id,time){
   if(lane.span<1.2)return;
   finishedScares.add(id);
   sighting={time,x:walk.x-lane.dx*.6,z:walk.z-lane.dz*.6,dx:lane.dx,dz:lane.dz,length:lane.span};
+  playEncounterSurprise(time);
   sound.play('scuttle',.93,.52,.83);
   if(id==='barred-cells')say('暻夏','這次是從欄杆後面過去的。牠在繞著我走。',time+1.5);
   if(id==='cultivation')say('暻夏','……聽見了。這裡的地板會震。',time+1.5);
@@ -915,7 +935,8 @@ function updateScares(time){
       $('danger').hidden=false;
       sound.play('drag',1.0,0,.83);
       sound.play('scuttle',.92,-.25,.70);
-      interruptDialogue('暻夏','呃——放開！');
+      if(playEncounterSurprise(time))subtitleQueue.unshift({who:'暻夏',text:'呃——放開！',at:time});
+      else interruptDialogue('暻夏','呃——放開！');
     }
   }
   if(!haul)return;
@@ -1021,7 +1042,7 @@ function drawMiniMap(time){
 let last=now();
 function loop(){
   const time=now(),dt=Math.min(.06,time-last);last=time;
-  if(playing&&!ended){
+  if(playing&&!ended&&!portraitTouch.matches){
     if(!overlayOpen()&&finale.stage==='idle')updateScares(time);
     creatureSounds(time);
     if(!overlayOpen()&&!haul&&finale.stage!=='rescue'){
@@ -1187,6 +1208,10 @@ for(const eventName of ['pointerup','pointercancel','lostpointercapture']){
   $('stick').addEventListener(eventName,event=>{if(event.pointerId===stickId)releaseStick();});
 }
 window.addEventListener('blur',releaseStick);
+portraitTouch.addEventListener?.('change',()=>{
+  stopInputs();
+  drag=null;
+});
 
 const world=buildWorld();
 const {solids,partitions}=world;
