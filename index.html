@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100e15">
+<title>第零號實驗體｜封鎖之後</title>
+<link rel="stylesheet" href="styles.css">
+<script src="world.js" defer></script>
+<script src="sound.js" defer></script>
+<script src="voice.js" defer></script>
+<script src="survival.js" defer></script>
+<script src="game.js" defer></script>
+</head>
+<body>
+<main id="game">
+  <canvas id="view" tabindex="-1" aria-label="地下實驗室第一人稱場景"></canvas>
+  <div id="vignette"></div>
+  <div id="heldWeapon" aria-hidden="true"></div>
+  <div id="combatFlash" hidden aria-hidden="true"></div>
+  <div id="danger" hidden aria-hidden="true"></div>
+  <div id="blink" hidden aria-hidden="true"></div>
+  <div id="hud" hidden>
+    <aside class="navigation">
+      <div class="mapHeader"><div id="location"></div><button id="soundToggle" type="button" aria-pressed="true">音效開</button></div>
+      <canvas id="minimap" width="512" height="352" aria-label="即時設施地圖"></canvas>
+      <p id="mission"></p>
+    </aside>
+    <div id="vitals"><span id="healthLabel"></span><span id="ammoLabel"></span></div>
+    <span id="crosshair" aria-hidden="true"></span>
+    <p id="target" hidden></p>
+    <p id="pickupToast" aria-live="polite" hidden></p>
+    <p id="subtitle" aria-live="polite" hidden><span id="speaker"></span><span id="message"></span></p>
+    <div id="objective" hidden aria-live="polite"><span>新任務</span><strong id="objectiveText"></strong></div>
+    <div id="touchControls">
+      <div id="stick" aria-label="360 度移動搖桿"><span></span></div>
+      <div class="touchActions">
+        <div class="combatActions">
+          <button id="shootButton" type="button" hidden>開火</button>
+          <button id="reloadButton" type="button" hidden>換彈</button>
+        </div>
+        <button id="interactButton" type="button">拾取／互動</button>
+        <button id="bagButton" type="button">背包</button>
+        <button id="pauseButton" type="button">設定</button>
+      </div>
+    </div>
+  </div>
+  <section id="start" class="cover">
+    <div class="opening">
+      <p class="eyebrow" lang="en">SUBJECT ZERO</p>
+      <h1>封鎖<span>之後</span></h1>
+      <p class="intro">地下三樓失去聯絡。最後一條廣播在斷電前中止。</p>
+      <button id="startButton">進入地下三樓 <span aria-hidden="true">↗</span></button>
+      <p class="controls desktop">WASD 移動　滑鼠環顧　左鍵射擊　F 互動　R 裝填　E 背包　Esc 設定</p>
+      <p class="controls touch">左側搖桿移動　拖曳畫面環顧　右側按鈕射擊與互動</p>
+    </div>
+  </section>
+  <button type="button" id="skipFinale" class="skipFinale" aria-label="跳過尾聲並前往結算" hidden>Skip</button>
+  <dialog id="finalDialog" aria-label="隔音門前的通話">
+    <div id="finalOptions"></div>
+    <button type="button" id="skipFinalChoices" aria-label="跳過尾聲並前往結算">Skip</button>
+  </dialog>
+  <dialog id="terminal" aria-labelledby="terminalTitle">
+    <div class="terminalHeader"><h2 id="terminalTitle"></h2><button id="closeTerminal" aria-label="關閉終端">關閉</button></div>
+    <div id="terminalBody"></div>
+  </dialog>
+  <dialog id="pause" aria-labelledby="pauseTitle">
+    <div class="terminalHeader"><h2 id="pauseTitle">設定</h2><button id="resumePlay">繼續遊戲</button></div>
+    <div class="menuBody"><label for="sensitivity">滑鼠靈敏度</label><input id="sensitivity" type="range" min="35" max="155" value="85">
+      <button id="pauseAudio">切換音效</button><button id="restartFromPause">回到起點重玩</button></div>
+  </dialog>
+  <dialog id="bag" aria-labelledby="bagTitle">
+    <div class="terminalHeader"><h2 id="bagTitle">暻夏的背包</h2><button id="closeBag">關閉背包</button></div>
+    <div id="bagBody" class="menuBody"></div>
+  </dialog>
+  <section class="cover endingCover" id="ending" hidden>
+    <div class="opening"><p id="endingRank" class="eyebrow"></p><h2 id="endingTitle"></h2><p id="endingStory"></p><button id="restart">重新探索</button></div>
+  </section>
+  <section class="cover endingCover" id="credits" hidden>
+    <p id="creditText" aria-live="polite"></p>
+  </section>
+</main>
+</body>
+</html>
